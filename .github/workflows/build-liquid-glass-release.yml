@@ -1,0 +1,151 @@
+name: Build and release liquid glass APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      force:
+        description: 即使这个上游版本已经发布过，也强制重新构建并更新 Release
+        required: false
+        default: false
+        type: boolean
+  schedule:
+    # 每 6 小时检查一次上游 Release
+    - cron: '0 */6 * * *'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: piliplus-liquid-glass-release
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      upstream_tag: ${{ steps.detect.outputs.upstream_tag }}
+      release_tag: ${{ steps.detect.outputs.release_tag }}
+      build: ${{ steps.detect.outputs.build }}
+    steps:
+      - name: Detect upstream release
+        id: detect
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          upstream_tag=$(gh api repos/bggRGjQaUbCoE/PiliPlus/releases/latest --jq .tag_name)
+          release_tag="liquid-glass-${upstream_tag}"
+
+          if [ "${{ inputs.force }}" = "true" ]; then
+            build=true
+          elif gh release view "$release_tag" --repo "${{ github.repository }}" >/dev/null 2>&1; then
+            build=false
+          else
+            build=true
+          fi
+
+          {
+            echo "upstream_tag=$upstream_tag"
+            echo "release_tag=$release_tag"
+            echo "build=$build"
+          } >> "$GITHUB_OUTPUT"
+          echo "Upstream: $upstream_tag, release: $release_tag, build: $build"
+
+  android:
+    needs: check
+    if: needs.check.outputs.build == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Check out fork (patch and workflow)
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+
+      - name: Check out upstream release source
+        uses: actions/checkout@v7
+        with:
+          repository: bggRGjQaUbCoE/PiliPlus
+          ref: ${{ needs.check.outputs.upstream_tag }}
+          path: source
+          fetch-depth: 0
+
+      - name: Apply PiliPlus liquid glass patch
+        run: |
+          git -C source apply --check "${{ github.workspace }}/PiliPlus-liquid-glass.patch"
+          git -C source apply "${{ github.workspace }}/PiliPlus-liquid-glass.patch"
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v5
+        with:
+          distribution: zulu
+          java-version: '21'
+          cache: gradle
+          cache-dependency-path: |
+            source/android/*.gradle*
+            source/android/**/gradle-wrapper.properties
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version-file: source/pubspec.yaml
+          cache: true
+
+      - name: Apply PiliPlus Flutter and material_ui patches
+        shell: pwsh
+        working-directory: source
+        run: lib/scripts/patch.ps1 android
+
+      - name: Prepare release build metadata
+        shell: pwsh
+        working-directory: source
+        run: lib/scripts/build.ps1 android
+
+      - name: Build APKs
+        working-directory: source
+        run: |
+          flutter build apk --release --split-per-abi \
+            --dart-define-from-file=pili_release.json \
+            --android-project-arg dev=1 \
+            --no-pub
+
+      - name: Upload arm64-v8a APK
+        uses: actions/upload-artifact@v7
+        with:
+          archive: false
+          name: PiliPlus-liquid-glass-arm64-v8a
+          path: source/build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+          if-no-files-found: error
+
+      - name: Upload armeabi-v7a APK
+        uses: actions/upload-artifact@v7
+        with:
+          archive: false
+          name: PiliPlus-liquid-glass-armeabi-v7a
+          path: source/build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk
+          if-no-files-found: error
+
+      - name: Upload x86_64 APK
+        uses: actions/upload-artifact@v7
+        with:
+          archive: false
+          name: PiliPlus-liquid-glass-x86_64
+          path: source/build/app/outputs/flutter-apk/app-x86_64-release.apk
+          if-no-files-found: error
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: ${{ needs.check.outputs.release_tag }}
+          name: PiliPlus Liquid Glass ${{ needs.check.outputs.upstream_tag }}
+          body: |
+            Liquid glass build based on upstream PiliPlus ${{ needs.check.outputs.upstream_tag }}.
+
+            Upstream release: https://github.com/bggRGjQaUbCoE/PiliPlus/releases/tag/${{ needs.check.outputs.upstream_tag }}
+          files: |
+            source/build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+            source/build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk
+            source/build/app/outputs/flutter-apk/app-x86_64-release.apk
+          fail_on_unmatched_files: true
+          overwrite_files: true
