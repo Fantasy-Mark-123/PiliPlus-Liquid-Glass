@@ -113,6 +113,19 @@ index 7b6e8fb..633c8a9 100644
          <activity
              android:name=".MainActivity"
              android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
+diff --git a/lib/common/constants.dart b/lib/common/constants.dart
+index e48d543..7968fb8 100644
+--- a/lib/common/constants.dart
++++ b/lib/common/constants.dart
+@@ -1,6 +1,8 @@
+ abstract final class Constants {
+   static const appName = 'PiliPlus';
+   static const sourceCodeUrl = 'https://github.com/bggRGjQaUbCoE/PiliPlus';
++  static const updateRepoUrl =
++      'https://github.com/Fantasy-Mark-123/PiliPlus-Liquid-Glass';
+ 
+   // 27eb53fc9058f8c3  移动端 Android
+   // 4409e2ce8ffd12b8  HD版
 diff --git a/lib/common/widgets/context_menu/dyn_menu_helper.dart b/lib/common/widgets/context_menu/dyn_menu_helper.dart
 index 5364224..5045651 100644
 --- a/lib/common/widgets/context_menu/dyn_menu_helper.dart
@@ -2326,6 +2339,22 @@ index b423a4e..880bc8a 100644
                            title: const Text('提示'),
                            content: Text(
                              '确定拉黑:${videoItem.owner.name}(${videoItem.owner.mid})?'
+diff --git a/lib/http/api.dart b/lib/http/api.dart
+index 33fa148..88a0f76 100644
+--- a/lib/http/api.dart
++++ b/lib/http/api.dart
+@@ -410,9 +410,9 @@ abstract final class Api {
+   // 黑名单
+   static const String blackList = '/x/relation/blacks';
+ 
+-  // github 获取最新版
++  // github 获取最新版（liquid glass fork）
+   static const String latestApp =
+-      'https://api.github.com/repos/bggRGjQaUbCoE/PiliPlus/releases';
++      'https://api.github.com/repos/Fantasy-Mark-123/PiliPlus-Liquid-Glass/releases';
+ 
+   // 多少人在看
+   // https://api.bilibili.com/x/player/online/total?aid=913663681&cid=1203559746&bvid=BV1MM4y1s7NZ&ts=56427838
 diff --git a/lib/main.dart b/lib/main.dart
 index 8ec2ade..dfe208d 100644
 --- a/lib/main.dart
@@ -6191,18 +6220,76 @@ index fab270a..298e9d9 100644
              show ? response.name! : response.rejectPage?.title ?? '',
            ),
 diff --git a/lib/utils/update.dart b/lib/utils/update.dart
-index 7729631..e09162a 100644
+index 7729631..77ec93a 100644
 --- a/lib/utils/update.dart
 +++ b/lib/utils/update.dart
-@@ -14,6 +14,7 @@ import 'package:dio/dio.dart';
+@@ -14,8 +14,32 @@ import 'package:dio/dio.dart';
  import 'package:flutter/foundation.dart' show kDebugMode;
  import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
  import 'package:material_ui/material_ui.dart';
 +import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
  
  abstract final class Update {
++  static final _versionRegExp = RegExp(
++    r'^(?:liquid-glass-|v)?(\d+)\.(\d+)\.(\d+)(?:$|[-+])',
++  );
++
++  static List<int>? _parseVersion(String? value) {
++    if (value == null) return null;
++    final match = _versionRegExp.firstMatch(value);
++    if (match == null) return null;
++    return [
++      int.parse(match.group(1)!),
++      int.parse(match.group(2)!),
++      int.parse(match.group(3)!),
++    ];
++  }
++
++  static int _compareVersions(List<int> a, List<int> b) {
++    for (var i = 0; i < 3; i++) {
++      final result = a[i].compareTo(b[i]);
++      if (result != 0) return result;
++    }
++    return 0;
++  }
++
    // 检查更新
-@@ -50,7 +51,7 @@ abstract final class Update {
+   static Future<void> checkUpdate([bool isAuto = true]) async {
+     if (kDebugMode) return;
+@@ -34,10 +58,30 @@ abstract final class Update {
+         }
+         return;
+       }
+-      final data = res.data[0];
++      final releases = res.data as List;
++      Map<String, dynamic>? latestRelease;
++      List<int>? latestVersion;
++      for (final item in releases) {
++        if (item is! Map) continue;
++        final version = _parseVersion(item['tag_name'] as String?);
++        if (version == null) continue;
++        final previousVersion = latestVersion;
++        if (previousVersion == null ||
++            _compareVersions(version, previousVersion) > 0) {
++          latestVersion = version;
++          latestRelease = item.cast<String, dynamic>();
++        }
++      }
++      final data =
++          latestRelease ?? Map<String, dynamic>.from(releases.first as Map);
+       final int latest =
+           DateTime.parse(data['created_at']).millisecondsSinceEpoch ~/ 1000;
+-      if (BuildConfig.buildTime >= latest) {
++      final currentVersion = _parseVersion(BuildConfig.versionName);
++      final releaseVersion = latestVersion;
++      final bool hasUpdate = releaseVersion != null && currentVersion != null
++          ? _compareVersions(releaseVersion, currentVersion) > 0
++          : BuildConfig.buildTime < latest;
++      if (!hasUpdate) {
+         if (!isAuto) {
+           SmartDialog.showToast('已是最新版本');
+         }
+@@ -50,7 +94,7 @@ abstract final class Update {
                onPressed: () => onDownload(data, ext: ext),
                child: Text(text),
              );
@@ -6211,6 +6298,35 @@ index 7729631..e09162a 100644
                title: const Text('🎉 发现新版本 '),
                content: SizedBox(
                  height: 280,
+@@ -65,11 +109,15 @@ abstract final class Update {
+                       const SizedBox(height: 8),
+                       Text('${data['body']}'),
+                       TextButton(
+-                        onPressed: () => PageUtils.launchURL(
+-                          '${Constants.sourceCodeUrl}/commits/main',
+-                        ),
++                        onPressed: () {
++                          final htmlUrl = data['html_url'] as String?;
++                          PageUtils.launchURL(
++                            htmlUrl ??
++                                '${Constants.updateRepoUrl}/releases/latest',
++                          );
++                        },
+                         child: Text(
+-                          "点此查看完整更新(即commit)内容",
++                          '查看更新说明',
+                           style: TextStyle(color: colorScheme.primary),
+                         ),
+                       ),
+@@ -143,7 +191,7 @@ abstract final class Update {
+       }
+     } catch (e) {
+       if (kDebugMode) debugPrint('download error: $e');
+-      PageUtils.launchURL('${Constants.sourceCodeUrl}/releases/latest');
++      PageUtils.launchURL('${Constants.updateRepoUrl}/releases/latest');
+     }
+   }
+ }
 diff --git a/pubspec.lock b/pubspec.lock
 index e2efbea..7a75844 100644
 --- a/pubspec.lock
