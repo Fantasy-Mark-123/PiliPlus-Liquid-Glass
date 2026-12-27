@@ -2340,7 +2340,7 @@ index b423a4e..880bc8a 100644
                            content: Text(
                              '确定拉黑:${videoItem.owner.name}(${videoItem.owner.mid})?'
 diff --git a/lib/http/api.dart b/lib/http/api.dart
-index 33fa148..88a0f76 100644
+index 62ed5d0..f1c955c 100644
 --- a/lib/http/api.dart
 +++ b/lib/http/api.dart
 @@ -410,9 +410,9 @@ abstract final class Api {
@@ -2400,10 +2400,10 @@ index 8ec2ade..dfe208d 100644
      return child;
    }
 diff --git a/lib/models_new/download/bili_download_entry_info.dart b/lib/models_new/download/bili_download_entry_info.dart
-index ff3c15c..72e9657 100644
+index 7c04308..9e0b313 100644
 --- a/lib/models_new/download/bili_download_entry_info.dart
 +++ b/lib/models_new/download/bili_download_entry_info.dart
-@@ -15,6 +15,7 @@ import 'package:PiliPlus/utils/platform_utils.dart';
+@@ -16,6 +16,7 @@ import 'package:PiliPlus/utils/platform_utils.dart';
  import 'package:PiliPlus/utils/utils.dart';
  import 'package:get/route_manager.dart';
  import 'package:material_ui/material_ui.dart';
@@ -2411,7 +2411,7 @@ index ff3c15c..72e9657 100644
  
  int downloadEntrySort(BiliDownloadEntryInfo a, BiliDownloadEntryInfo b) {
    return a.sortKey.compareTo(b.sortKey);
-@@ -131,7 +132,7 @@ class BiliDownloadEntryInfo with MultiSelectData {
+@@ -141,7 +142,7 @@ class BiliDownloadEntryInfo with MultiSelectData {
    Widget moreBtn(ColorScheme colorScheme) => SizedBox(
      width: 29,
      height: 29,
@@ -2451,7 +2451,7 @@ index aa8755e..5101ec7 100644
                          title: const Text('是否重置所有设置？'),
                          children: [
 diff --git a/lib/pages/article/view.dart b/lib/pages/article/view.dart
-index d1a00cd..b875977 100644
+index f0814d8..56664fe 100644
 --- a/lib/pages/article/view.dart
 +++ b/lib/pages/article/view.dart
 @@ -46,6 +46,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
@@ -2471,7 +2471,7 @@ index d1a00cd..b875977 100644
          icon: const Icon(Icons.more_vert, size: 19),
          itemBuilder: (BuildContext context) => <PopupMenuEntry>[
            PopupMenuItem(
-@@ -547,7 +548,7 @@ class _ArticlePageState extends CommonDynPageState<ArticlePage>
+@@ -551,7 +552,7 @@ class _ArticlePageState extends CommonDynPageState<ArticlePage>
        return;
      }
      final summary = controller.summary;
@@ -2650,7 +2650,7 @@ index 3ec1581..fcc0196 100644
          content: Column(
            mainAxisSize: MainAxisSize.min,
 diff --git a/lib/pages/download/detail/widgets/item.dart b/lib/pages/download/detail/widgets/item.dart
-index 4009398..22e9589 100644
+index d051d1f..70ea044 100644
 --- a/lib/pages/download/detail/widgets/item.dart
 +++ b/lib/pages/download/detail/widgets/item.dart
 @@ -24,6 +24,7 @@ import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
@@ -3073,7 +3073,7 @@ index d9bf440..97064ee 100644
                            requestFocus: false,
                            onSelected: _controller.choiceCnt.call,
 diff --git a/lib/pages/dynamics_detail/view.dart b/lib/pages/dynamics_detail/view.dart
-index b4f3050..824a239 100644
+index 0e0e1e9..a83edc1 100644
 --- a/lib/pages/dynamics_detail/view.dart
 +++ b/lib/pages/dynamics_detail/view.dart
 @@ -45,6 +45,7 @@ import 'package:flutter/foundation.dart' show kDebugMode;
@@ -3084,7 +3084,7 @@ index b4f3050..824a239 100644
  
  class DynamicDetailPage extends StatefulWidget {
    const DynamicDetailPage({super.key});
-@@ -540,7 +541,7 @@ class _DynamicDetailPageState extends CommonDynPageMultiState<DynamicDetailPage>
+@@ -544,7 +545,7 @@ class _DynamicDetailPageState extends CommonDynPageMultiState<DynamicDetailPage>
                                icon: FontAwesomeIcons.shareFromSquare,
                                text: '转发',
                                stat: forward,
@@ -3136,7 +3136,7 @@ index 3680c0b..7bda9b4 100644
        useSafeArea: true,
        isScrollControlled: true,
 diff --git a/lib/pages/dynamics_topic/view.dart b/lib/pages/dynamics_topic/view.dart
-index b604fde..ff39ec5 100644
+index 02359ea..83b8594 100644
 --- a/lib/pages/dynamics_topic/view.dart
 +++ b/lib/pages/dynamics_topic/view.dart
 @@ -36,6 +36,7 @@ import 'package:get/get.dart';
@@ -3147,7 +3147,7 @@ index b604fde..ff39ec5 100644
  
  class DynTopicPage extends StatefulWidget {
    const DynTopicPage({super.key});
-@@ -346,7 +347,7 @@ class _DynTopicPageState extends State<DynTopicPage>
+@@ -352,7 +353,7 @@ class _DynTopicPageState extends State<DynTopicPage>
              // https://www.bilibili.com/v/topic/detail?topic_id=${_controller.topicId}
              icon: const Icon(MdiIcons.share),
            ),
@@ -3199,10 +3199,10 @@ index e793231..3481b9e 100644
            content: Column(
              spacing: 10,
 diff --git a/lib/pages/fav_create/view.dart b/lib/pages/fav_create/view.dart
-index 7e024c5..96b85d3 100644
+index 0210579..82511a4 100644
 --- a/lib/pages/fav_create/view.dart
 +++ b/lib/pages/fav_create/view.dart
-@@ -20,6 +20,7 @@ import 'package:get/get.dart';
+@@ -21,6 +21,7 @@ import 'package:get/get.dart';
  import 'package:image_cropper/image_cropper.dart';
  import 'package:image_picker/image_picker.dart';
  import 'package:material_ui/material_ui.dart';
@@ -3216,7 +3216,7 @@ index 7e024c5..96b85d3 100644
          context: context,
 -        builder: (_) => SimpleDialog(
 +        builder: (_) => GlassSimpleDialog(
-           clipBehavior: Clip.hardEdge,
+           clipBehavior: .hardEdge,
            contentPadding: const .symmetric(vertical: 12),
            children: [
 diff --git a/lib/pages/fav_detail/view.dart b/lib/pages/fav_detail/view.dart
@@ -3842,7 +3842,7 @@ index a792789..75b968a 100644
                  constraints: const BoxConstraints(
                    minWidth: 380,
 diff --git a/lib/pages/live_room/superchat/superchat_card.dart b/lib/pages/live_room/superchat/superchat_card.dart
-index 57ffb54..3b6e9f5 100644
+index a65fe4a..5ceb100 100644
 --- a/lib/pages/live_room/superchat/superchat_card.dart
 +++ b/lib/pages/live_room/superchat/superchat_card.dart
 @@ -18,6 +18,7 @@ import 'package:cached_network_image_ce/cached_network_image.dart';
@@ -3923,7 +3923,7 @@ index 0069e9d..b59f9b5 100644
                    padding: .zero,
                    initialValue: quality,
 diff --git a/lib/pages/live_room/widgets/chat_panel.dart b/lib/pages/live_room/widgets/chat_panel.dart
-index 964e5ca..9d77ab2 100644
+index 8e3f439..3d70be1 100644
 --- a/lib/pages/live_room/widgets/chat_panel.dart
 +++ b/lib/pages/live_room/widgets/chat_panel.dart
 @@ -18,6 +18,7 @@ import 'package:flutter/foundation.dart' show kDebugMode;
@@ -3974,7 +3974,7 @@ index 20a5394..70e7723 100644
        useSafeArea: true,
        isScrollControlled: true,
 diff --git a/lib/pages/login/controller.dart b/lib/pages/login/controller.dart
-index 7709126..52d7b38 100644
+index d61beed..b20cedb 100644
 --- a/lib/pages/login/controller.dart
 +++ b/lib/pages/login/controller.dart
 @@ -21,6 +21,7 @@ import 'package:flutter/services.dart';
@@ -3985,7 +3985,7 @@ index 7709126..52d7b38 100644
  
  class LoginPageController extends GetxController
      with GetSingleTickerProviderStateMixin {
-@@ -314,7 +315,7 @@ class LoginPageController extends GetxController
+@@ -581,7 +582,7 @@ class LoginPageController extends GetxController
          String captchaKey = '';
          showDialog(
            context: Get.context!,
@@ -3994,7 +3994,7 @@ index 7709126..52d7b38 100644
              titlePadding: const .only(left: 16, top: 18, right: 16, bottom: 12),
              contentPadding: const .symmetric(horizontal: 16),
              actionsPadding: const .symmetric(horizontal: 16, vertical: 12),
-@@ -709,7 +710,7 @@ class LoginPageController extends GetxController
+@@ -995,7 +996,7 @@ class LoginPageController extends GetxController
        context: parentContext,
        builder: (context) {
          final colorScheme = ColorScheme.of(context);
@@ -4004,26 +4004,26 @@ index 7709126..52d7b38 100644
              crossAxisAlignment: .start,
              children: [
 diff --git a/lib/pages/login/geetest/geetest_webview_dialog.dart b/lib/pages/login/geetest/geetest_webview_dialog.dart
-index d48bc57..435cd36 100644
+index e735c6d..d51ed52 100644
 --- a/lib/pages/login/geetest/geetest_webview_dialog.dart
 +++ b/lib/pages/login/geetest/geetest_webview_dialog.dart
-@@ -7,6 +7,7 @@ import 'package:PiliPlus/plugin/linux_webview.dart';
+@@ -8,6 +8,7 @@ import 'package:PiliPlus/plugin/linux_webview.dart';
  import 'package:flutter_inappwebview/flutter_inappwebview.dart';
  import 'package:get/get.dart';
  import 'package:material_ui/material_ui.dart';
 +import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
  
- class GeetestWebviewDialog extends StatefulWidget {
-   const GeetestWebviewDialog(this.gt, this.challenge, {super.key});
-@@ -58,7 +59,7 @@ class _GeetestWebviewDialogState extends State<GeetestWebviewDialog> {
-     final html = _buildHtml(widget.gt, widget.challenge);
- 
-     if (Platform.isLinux) {
+ /// 极验验证码弹窗，同时支持 v3（fullpage）与 v4（gcaptcha4）。
+ ///
+@@ -323,7 +324,7 @@ class _GeetestWebviewDialogState extends State<GeetestWebviewDialog> {
+       final html = widget.isV4
+           ? _htmlV4(widget.gt)
+           : _htmlV3(widget.gt, widget.challenge);
 -      return AlertDialog(
 +      return GlassAlertDialog(
          title: const Text('验证码'),
          content: SizedBox(
-           width: 300,
+           width: 320,
 diff --git a/lib/pages/login/view.dart b/lib/pages/login/view.dart
 index c7cfbe9..18d5701 100644
 --- a/lib/pages/login/view.dart
@@ -4130,7 +4130,7 @@ index e489f34..e44a6ec 100644
        return AnnotatedRegion<SystemUiOverlayStyle>(
          value: SystemUiOverlayStyle(
 diff --git a/lib/pages/member/controller.dart b/lib/pages/member/controller.dart
-index ffc1c9d..35ee98e 100644
+index 56884ae..63fe94a 100644
 --- a/lib/pages/member/controller.dart
 +++ b/lib/pages/member/controller.dart
 @@ -23,6 +23,7 @@ import 'package:extended_nested_scroll_view/extended_nested_scroll_view.dart'
@@ -4151,7 +4151,7 @@ index ffc1c9d..35ee98e 100644
          content: Text(relation.value != 128 ? '确定拉黑UP主?' : '从黑名单移除UP主'),
          actions: [
 diff --git a/lib/pages/member/view.dart b/lib/pages/member/view.dart
-index d9d4434..cac8d00 100644
+index 856b6a3..0c7c3b2 100644
 --- a/lib/pages/member/view.dart
 +++ b/lib/pages/member/view.dart
 @@ -51,6 +51,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
@@ -4162,7 +4162,7 @@ index d9d4434..cac8d00 100644
  
  class MemberPage extends StatefulWidget {
    const MemberPage({super.key});
-@@ -202,7 +203,7 @@ class _MemberPageState extends State<MemberPage> {
+@@ -205,7 +206,7 @@ class _MemberPageState extends State<MemberPage> {
    }
  
    void _showReserveList(List<ReservationCardItem> list) {
@@ -4171,7 +4171,7 @@ index d9d4434..cac8d00 100644
        context: context,
        useSafeArea: true,
        isScrollControlled: true,
-@@ -369,7 +370,7 @@ class _MemberPageState extends State<MemberPage> {
+@@ -372,7 +373,7 @@ class _MemberPageState extends State<MemberPage> {
        ),
        icon: const Icon(Icons.search_outlined),
      ),
@@ -4180,7 +4180,7 @@ index d9d4434..cac8d00 100644
        icon: const Icon(Icons.more_vert),
        itemBuilder: (_) => <PopupMenuEntry>[
          if (_userController.account.mid != _mid) ...[
-@@ -617,7 +618,7 @@ class _MemberPageState extends State<MemberPage> {
+@@ -620,7 +621,7 @@ class _MemberPageState extends State<MemberPage> {
        if (!mounted) return;
        showDialog(
          context: context,
@@ -4262,7 +4262,7 @@ index 98fcf6a..575bbc1 100644
            content: TextField(
              controller: _textController,
 diff --git a/lib/pages/member_search/child/widgets/search_archive_grpc.dart b/lib/pages/member_search/child/widgets/search_archive_grpc.dart
-index 362eeed..4c6cd71 100644
+index 1533692..2277ee0 100644
 --- a/lib/pages/member_search/child/widgets/search_archive_grpc.dart
 +++ b/lib/pages/member_search/child/widgets/search_archive_grpc.dart
 @@ -19,6 +19,7 @@ import 'package:PiliPlus/utils/utils.dart';
@@ -4578,7 +4578,7 @@ index 5098e3a..43ece33 100644
        useSafeArea: true,
        isScrollControlled: true,
 diff --git a/lib/pages/setting/models/dm_settings.dart b/lib/pages/setting/models/dm_settings.dart
-index a88cf12..aa7d5b8 100644
+index 775e690..11134d3 100644
 --- a/lib/pages/setting/models/dm_settings.dart
 +++ b/lib/pages/setting/models/dm_settings.dart
 @@ -12,6 +12,7 @@ import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
@@ -4589,7 +4589,7 @@ index a88cf12..aa7d5b8 100644
  
  List<SettingsModel> get dmSettings => [
    const SwitchModel(
-@@ -58,7 +59,7 @@ void _showDmHeightDialog(BuildContext context, VoidCallback setState) {
+@@ -66,7 +67,7 @@ void _showDmHeightDialog(BuildContext context, VoidCallback setState) {
    String danmakuLineHeight = Pref.danmakuLineHeight.toString();
    showDialog(
      context: context,
@@ -5270,7 +5270,7 @@ index 469b35e..1f01bb2 100644
          content: const Text('确定取消订阅吗？'),
          actions: [
 diff --git a/lib/pages/video/controller.dart b/lib/pages/video/controller.dart
-index 9e0b873..eabd208 100644
+index 9cd5595..b4fcd06 100644
 --- a/lib/pages/video/controller.dart
 +++ b/lib/pages/video/controller.dart
 @@ -76,6 +76,7 @@ import 'package:get/get.dart';
@@ -5281,7 +5281,7 @@ index 9e0b873..eabd208 100644
  
  typedef SubtitleData = ({bool isData, String id});
  
-@@ -1507,7 +1508,7 @@ class VideoDetailController extends GetxController
+@@ -1478,7 +1479,7 @@ class VideoDetailController extends GetxController
            : cid.value;
        final index = episodes.indexWhere((e) => e.cid == targetCid);
  
@@ -5290,7 +5290,7 @@ index 9e0b873..eabd208 100644
          context: context,
          useSafeArea: true,
          isScrollControlled: true,
-@@ -1561,7 +1562,7 @@ class VideoDetailController extends GetxController
+@@ -1532,7 +1533,7 @@ class VideoDetailController extends GetxController
      );
      showDialog(
        context: Get.context!,
@@ -5300,11 +5300,11 @@ index 9e0b873..eabd208 100644
          title: const Text('播放地址'),
          content: Column(
 diff --git a/lib/pages/video/download_panel/view.dart b/lib/pages/video/download_panel/view.dart
-index 29ba298..b029a6e 100644
+index e038455..eb37bb0 100644
 --- a/lib/pages/video/download_panel/view.dart
 +++ b/lib/pages/video/download_panel/view.dart
-@@ -33,6 +33,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
- import 'package:get/get.dart';
+@@ -33,6 +33,7 @@ import 'package:get/get.dart';
+ import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
  import 'package:material_ui/material_ui.dart';
  import 'package:super_sliver_list/super_sliver_list.dart';
 +import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
@@ -5313,16 +5313,16 @@ index 29ba298..b029a6e 100644
    const DownloadPanel({
 @@ -124,7 +125,7 @@ class _DownloadPanelState extends State<DownloadPanel> {
                children: [
-                 Text('画质', style: textStyle),
+                 Text('画质 ', style: textStyle),
                  Builder(
 -                  builder: (context) => PopupMenuButton<VideoQuality>(
 +                  builder: (context) => GlassPopupMenuButton<VideoQuality>(
                      initialValue: _quality,
                      onSelected: (value) {
                        _quality = value;
-@@ -143,7 +144,7 @@ class _DownloadPanelState extends State<DownloadPanel> {
+@@ -140,7 +141,7 @@ class _DownloadPanelState extends State<DownloadPanel> {
                  ),
-                 Text('音质', style: textStyle),
+                 Text('  音质 ', style: textStyle),
                  Builder(
 -                  builder: (context) => PopupMenuButton<AudioQuality>(
 +                  builder: (context) => GlassPopupMenuButton<AudioQuality>(
@@ -5586,10 +5586,10 @@ index 9649427..db56dcf 100644
          contentPadding: const EdgeInsets.symmetric(vertical: 16),
          title: const Text('Color Picker'),
 diff --git a/lib/pages/video/view.dart b/lib/pages/video/view.dart
-index 0a093a8..9794662 100644
+index 7cd47ed..9cfc5a2 100644
 --- a/lib/pages/video/view.dart
 +++ b/lib/pages/video/view.dart
-@@ -84,6 +84,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+@@ -85,6 +85,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
  import 'package:get/get.dart';
  import 'package:material_ui/material_ui.dart';
  import 'package:screen_brightness_platform_interface/screen_brightness_platform_interface.dart';
@@ -5597,7 +5597,7 @@ index 0a093a8..9794662 100644
  
  const _kIconShaows = [Shadow(blurRadius: 1.5, color: Colors.black)];
  
-@@ -1079,7 +1080,7 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
+@@ -1083,7 +1084,7 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
      return const SizedBox.shrink();
    });
  
@@ -5995,10 +5995,10 @@ index 152ecc3..b7d2501 100644
            contentPadding: const EdgeInsets.symmetric(vertical: 12),
            children: item.redirect.windowSelect.item.map(
 diff --git a/lib/plugin/pl_player/view/view.dart b/lib/plugin/pl_player/view/view.dart
-index ce8c288..2cafc5a 100644
+index a2eaccc..434cbe7 100644
 --- a/lib/plugin/pl_player/view/view.dart
 +++ b/lib/plugin/pl_player/view/view.dart
-@@ -84,6 +84,7 @@ import 'package:material_design_icons_flutter/material_design_icons_flutter.dart
+@@ -85,6 +85,7 @@ import 'package:material_design_icons_flutter/material_design_icons_flutter.dart
  import 'package:material_ui/material_ui.dart';
  import 'package:media_kit_video/media_kit_video.dart';
  import 'package:screen_brightness_platform_interface/screen_brightness_platform_interface.dart';
@@ -6006,7 +6006,7 @@ index ce8c288..2cafc5a 100644
  
  part 'widgets.dart';
  
-@@ -468,7 +469,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
+@@ -477,7 +478,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
        BottomControlType.superResolution => Obx(
          () {
            final type = plPlayerController.superResolutionType.value;
@@ -6015,7 +6015,7 @@ index ce8c288..2cafc5a 100644
              tooltip: '超分辨率',
              requestFocus: false,
              initialValue: type,
-@@ -567,7 +568,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
+@@ -576,7 +577,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
        BottomControlType.fit => Obx(
          () {
            final fit = plPlayerController.videoFit.value;
@@ -6024,7 +6024,7 @@ index ce8c288..2cafc5a 100644
              tooltip: '画面比例',
              requestFocus: false,
              initialValue: fit,
-@@ -606,7 +607,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
+@@ -615,7 +616,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
          () {
            final list = videoDetailController.languages.value;
            if (list != null && list.isNotEmpty) {
@@ -6033,7 +6033,7 @@ index ce8c288..2cafc5a 100644
                tooltip: '翻译',
                requestFocus: false,
                initialValue: videoDetailController.currLang.value,
-@@ -652,7 +653,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
+@@ -661,7 +662,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
          () {
            if (videoDetailController.subtitles.isNotEmpty) {
              final val = videoDetailController.vttSubtitlesIndex.value;
@@ -6042,7 +6042,7 @@ index ce8c288..2cafc5a 100644
                tooltip: '字幕',
                requestFocus: false,
                initialValue: val,
-@@ -709,7 +710,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
+@@ -718,7 +719,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
  
        /// 播放速度
        BottomControlType.speed => Obx(
@@ -6051,7 +6051,7 @@ index ce8c288..2cafc5a 100644
            tooltip: '倍速',
            requestFocus: false,
            initialValue: plPlayerController.playbackSpeed,
-@@ -746,7 +747,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
+@@ -755,7 +756,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
          () {
            final currentVideoQa = videoDetailController.currentVideoQa.value;
            if (currentVideoQa == null) return const SizedBox.shrink();
@@ -6060,7 +6060,7 @@ index ce8c288..2cafc5a 100644
              tooltip: '画质',
              requestFocus: false,
              initialValue: currentVideoQa.code,
-@@ -2048,7 +2049,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
+@@ -2063,7 +2064,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
      final success =
          await showDialog<bool>(
            context: context,
@@ -6112,7 +6112,7 @@ index 357487f..ac4e55b 100644
            content: const Text('存储权限未授权'),
            actions: [
 diff --git a/lib/utils/page_utils.dart b/lib/utils/page_utils.dart
-index b940ecd..734eba9 100644
+index ee4dc74..931032d 100644
 --- a/lib/utils/page_utils.dart
 +++ b/lib/utils/page_utils.dart
 @@ -36,6 +36,7 @@ import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
@@ -6328,7 +6328,7 @@ index 7729631..77ec93a 100644
    }
  }
 diff --git a/pubspec.lock b/pubspec.lock
-index e2efbea..7a75844 100644
+index 2742e11..e597476 100644
 --- a/pubspec.lock
 +++ b/pubspec.lock
 @@ -1093,6 +1093,14 @@ packages:
@@ -6347,7 +6347,7 @@ index e2efbea..7a75844 100644
      dependency: transitive
      description:
 diff --git a/pubspec.yaml b/pubspec.yaml
-index 05c1d23..d0b17ad 100644
+index a3da19d..32bda71 100644
 --- a/pubspec.yaml
 +++ b/pubspec.yaml
 @@ -126,6 +126,7 @@ dependencies:
