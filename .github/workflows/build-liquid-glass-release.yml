@@ -57,23 +57,25 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
-      - name: Check out fork (patch and workflow)
+      - name: Check out fork
         uses: actions/checkout@v7
         with:
-          fetch-depth: 1
-
-      - name: Check out upstream release source
-        uses: actions/checkout@v7
-        with:
-          repository: bggRGjQaUbCoE/PiliPlus
-          ref: ${{ needs.check.outputs.upstream_tag }}
-          path: source
           fetch-depth: 0
 
-      - name: Apply PiliPlus liquid glass patch
+      - name: Apply and commit liquid glass patch
         run: |
-          git -C source apply --check "${{ github.workspace }}/PiliPlus-liquid-glass.patch"
-          git -C source apply "${{ github.workspace }}/PiliPlus-liquid-glass.patch"
+          git apply --check PiliPlus-liquid-glass.patch
+          git apply PiliPlus-liquid-glass.patch
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Apply liquid glass patch"
+
+      - name: Merge upstream release tag
+        run: |
+          git fetch --no-tags https://github.com/bggRGjQaUbCoE/PiliPlus.git \
+            "refs/tags/${{ needs.check.outputs.upstream_tag }}:refs/remotes/upstream/${{ needs.check.outputs.upstream_tag }}"
+          git merge --no-edit "refs/remotes/upstream/${{ needs.check.outputs.upstream_tag }}"
 
       - name: Set up Java 21
         uses: actions/setup-java@v5
@@ -82,28 +84,25 @@ jobs:
           java-version: '21'
           cache: gradle
           cache-dependency-path: |
-            source/android/*.gradle*
-            source/android/**/gradle-wrapper.properties
+            android/*.gradle*
+            android/**/gradle-wrapper.properties
 
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
           channel: stable
-          flutter-version-file: source/pubspec.yaml
+          flutter-version-file: pubspec.yaml
           cache: true
 
       - name: Apply PiliPlus Flutter and material_ui patches
         shell: pwsh
-        working-directory: source
         run: lib/scripts/patch.ps1 android
 
       - name: Prepare release build metadata
         shell: pwsh
-        working-directory: source
         run: lib/scripts/build.ps1 android
 
       - name: Build APKs
-        working-directory: source
         run: |
           flutter build apk --release --split-per-abi \
             --dart-define-from-file=pili_release.json \
@@ -115,7 +114,7 @@ jobs:
         with:
           archive: false
           name: PiliPlus-liquid-glass-arm64-v8a
-          path: source/build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+          path: build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
           if-no-files-found: error
 
       - name: Upload armeabi-v7a APK
@@ -123,7 +122,7 @@ jobs:
         with:
           archive: false
           name: PiliPlus-liquid-glass-armeabi-v7a
-          path: source/build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk
+          path: build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk
           if-no-files-found: error
 
       - name: Upload x86_64 APK
@@ -131,7 +130,7 @@ jobs:
         with:
           archive: false
           name: PiliPlus-liquid-glass-x86_64
-          path: source/build/app/outputs/flutter-apk/app-x86_64-release.apk
+          path: build/app/outputs/flutter-apk/app-x86_64-release.apk
           if-no-files-found: error
 
       - name: Publish GitHub Release
@@ -140,12 +139,12 @@ jobs:
           tag_name: ${{ needs.check.outputs.release_tag }}
           name: PiliPlus Liquid Glass ${{ needs.check.outputs.upstream_tag }}
           body: |
-            Liquid glass build based on upstream PiliPlus ${{ needs.check.outputs.upstream_tag }}.
+            Liquid glass build based on PiliPlus ${{ needs.check.outputs.upstream_tag }}.
 
             Upstream release: https://github.com/bggRGjQaUbCoE/PiliPlus/releases/tag/${{ needs.check.outputs.upstream_tag }}
           files: |
-            source/build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
-            source/build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk
-            source/build/app/outputs/flutter-apk/app-x86_64-release.apk
+            build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+            build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk
+            build/app/outputs/flutter-apk/app-x86_64-release.apk
           fail_on_unmatched_files: true
           overwrite_files: true
