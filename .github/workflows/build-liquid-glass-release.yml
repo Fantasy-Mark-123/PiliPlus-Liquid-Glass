@@ -62,15 +62,6 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Apply and commit liquid glass patch
-        run: |
-          git apply --check PiliPlus-liquid-glass.patch
-          git apply PiliPlus-liquid-glass.patch
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
-          git commit -m "Apply liquid glass patch"
-
       - name: Check out upstream release source
         uses: actions/checkout@v7
         with:
@@ -81,23 +72,16 @@ jobs:
 
       - name: Merge upstream release tag
         run: |
-          upstream_tag="${{ needs.check.outputs.upstream_tag }}"
-          source_version=$(sed -n 's/^version: *\([^+ ]*\).*/\1/p' pubspec.yaml | head -n1)
-          upstream_version="${upstream_tag#v}"
-
-          if [ "$source_version" != "$upstream_version" ]; then
-            # Make sure the fork checkout has its full history before merging.
-            git fetch --unshallow origin || true
-            # Read the upstream commit from the already checked-out source instead of
-            # fetching it again over the network with the fork's auth header.
-            git fetch --no-tags ./upstream \
-              "HEAD:refs/remotes/upstream/${upstream_tag}"
-            git merge --no-edit "refs/remotes/upstream/${upstream_tag}"
-          else
-            echo "Source is already at upstream version ${upstream_version}; skipping merge."
-          fi
-
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch --no-tags ./upstream \
+            "HEAD:refs/remotes/upstream/${{ needs.check.outputs.upstream_tag }}"
+          git merge --no-edit "refs/remotes/upstream/${{ needs.check.outputs.upstream_tag }}"
           rm -rf upstream
+
+      - name: Apply PiliPlus liquid glass patch
+        run: |
+          git apply --3way PiliPlus-liquid-glass.patch
 
       - name: Set up Java 21
         uses: actions/setup-java@v5
